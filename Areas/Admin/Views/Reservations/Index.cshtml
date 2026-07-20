@@ -1,0 +1,81 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Quản lý Đặt Bàn";
+    string StatusClass(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Confirmed => "status-confirmed",
+        ReservationStatus.Completed => "status-completed",
+        ReservationStatus.Cancelled => "status-cancelled",
+        _ => "status-pending"
+    };
+}
+
+<div class="card-panel">
+    <div class="card-panel-head"><h2>Danh sách đặt bàn (@Model.Count)</h2></div>
+
+    @if (!Model.Any())
+    {
+        <div style="padding:2rem;text-align:center;">
+            @Icon.Calendar("icon-2xl")
+            <h2 class="font-serif" style="color:#fff;font-size:1.25rem;margin:1rem 0 .5rem;">Chưa có đặt bàn nào</h2>
+            <p class="text-gray">Khi khách hàng đặt bàn, thông tin sẽ hiển thị ở đây.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>Họ tên</th><th>Liên hệ</th><th>Ngày &amp; Giờ</th><th>Chi tiết</th><th>Lời nhắn</th><th>Trạng thái</th><th class="text-right">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                @{ int idx = 0; }
+                @foreach (var r in Model)
+                {
+                    idx++;
+                    <tr>
+                        <td style="color:var(--gray-400);font-size:.875rem;">@idx</td>
+                        <td class="text-white" style="font-weight:500;">@r.Name</td>
+                        <td style="font-size:.875rem;">
+                            <div>@r.Email</div><div style="color:var(--gray-400);">@r.Phone</div>
+                        </td>
+                        <td>
+                            <div class="text-gold" style="font-weight:500;">@r.Date.ToString("dd/MM/yyyy")</div>
+                            <div style="color:var(--gray-400);font-size:.875rem;">@r.Time.ToString(@"hh\:mm")</div>
+                        </td>
+                        <td style="font-size:.875rem;">
+                            <div class="text-white" style="font-weight:500;">@r.Guests người</div>
+                            <div class="text-gold">@r.TableLocation</div>
+                            <div style="color:var(--gray-400);margin-top:.25rem;">Cọc: <span class="text-white">@r.DepositAmount.ToString("N0")đ</span></div>
+                        </td>
+                        <td style="font-size:.875rem;color:var(--gray-400);max-width:200px;">
+                            <div class="line-clamp-1">@(string.IsNullOrEmpty(r.Message) ? "—" : r.Message)</div>
+                            @if (r.PreOrderMode == PreOrderMode.PreOrder && r.PreOrderItems.Any())
+                            {
+                                <div class="text-gold line-clamp-1" style="margin-top:.5rem;" title="@string.Join(", ", r.PreOrderItems.Select(i => $"{i.MenuItemName} (x{i.Quantity})"))">
+                                    Món: @string.Join(", ", r.PreOrderItems.Select(i => $"{i.MenuItemName} (x{i.Quantity})"))
+                                </div>
+                            }
+                        </td>
+                        <td style="font-size:.875rem;">
+                            <form asp-action="UpdateStatus" method="post" class="res-status-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <select name="status" class="status-select @StatusClass(r.Status)" onchange="this.form.submit()">
+                                    <option value="Pending" selected="@(r.Status == ReservationStatus.Pending)">Chờ xử lý</option>
+                                    <option value="Confirmed" selected="@(r.Status == ReservationStatus.Confirmed)">Đã xác nhận</option>
+                                    <option value="Completed" selected="@(r.Status == ReservationStatus.Completed)">Hoàn thành</option>
+                                    <option value="Cancelled" selected="@(r.Status == ReservationStatus.Cancelled)">Đã hủy</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td class="text-right"><a asp-action="Delete" asp-route-id="@r.Id" class="action-delete" title="Xóa">@Icon.Trash2("icon-sm")</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

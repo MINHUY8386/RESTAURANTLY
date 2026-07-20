@@ -1,0 +1,48 @@
+@model ContactMessage
+@{
+    string BadgeStyle(ContactMessageStatus s) => s switch
+    {
+        ContactMessageStatus.Read => "color:var(--blue-400);background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.2);",
+        ContactMessageStatus.Replied => "color:var(--green-400);background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.2);",
+        _ => "color:var(--yellow-400);background:rgba(250,204,21,.1);border-color:rgba(250,204,21,.2);"
+    };
+    string StatusText(ContactMessageStatus s) => s switch
+    {
+        ContactMessageStatus.Read => "Đã đọc",
+        ContactMessageStatus.Replied => "Đã phản hồi",
+        _ => "Chưa đọc"
+    };
+}
+<div class="msg-detail-panel">
+    <div class="msg-detail-top">
+        <div class="msg-detail-header">
+            <div class="msg-detail-header-row">
+                <h3>@Model.Name</h3>
+                <span class="status-badge" style="@BadgeStyle(Model.Status)">@StatusText(Model.Status)</span>
+            </div>
+            <p class="email">@Model.Email</p>
+            <p class="time">Thời gian gửi: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div><div class="msg-detail-label">Tiêu đề</div><div class="msg-detail-subject">@Model.Subject</div></div>
+        <div><div class="msg-detail-label">Nội dung</div><div class="msg-detail-content">@Model.Message</div></div>
+
+        @if (!string.IsNullOrEmpty(Model.ReplyText))
+        {
+            <div><div class="msg-detail-label">Phản hồi đã gửi (@Model.RepliedAt?.ToString("dd/MM/yyyy HH:mm"))</div><div class="msg-detail-content">@Model.ReplyText</div></div>
+        }
+    </div>
+    <div class="reply-block">
+        <h4>@Icon.Reply("icon-xs") Phản hồi khách hàng</h4>
+        <form asp-controller="ContactMessages" asp-action="Reply" method="post" class="reply-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <textarea name="replyText" rows="4" placeholder="Nhập nội dung phản hồi gửi tới hòm thư khách hàng..." required class="form-textarea form-input">@Model.ReplyText</textarea>
+            <div class="reply-form-footer">
+                <button type="submit" formaction="@Url.Action("ToggleReplied")" formnovalidate class="mark-status-btn">
+                    @(Model.Status == ContactMessageStatus.Replied ? "Đánh dấu chưa phản hồi" : "Đánh dấu đã phản hồi")
+                </button>
+                <button type="submit" class="reply-submit">Gửi phản hồi</button>
+            </div>
+        </form>
+    </div>
+</div>

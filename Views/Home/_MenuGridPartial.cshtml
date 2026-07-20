@@ -1,0 +1,47 @@
+@model List<MenuItem>
+@{
+    var category = ViewBag.Category as string ?? "all";
+    var pageNum = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var showPagination = totalPages > 1;
+}
+<div class="pagination mb @(showPagination ? "" : "hidden")" id="menu-pagination-top">
+    @if (showPagination)
+    {
+        <button type="button" class="pagination-btn" data-page-nav="prev" data-category="@category" data-page="@(pageNum - 1)" @(pageNum == 1 ? "disabled" : "")>@Icon.ChevronLeft()</button>
+        <span class="pagination-label">Trang @(pageNum) / @(totalPages)</span>
+        <button type="button" class="pagination-btn" data-page-nav="next" data-category="@category" data-page="@(pageNum + 1)" @(pageNum == totalPages ? "disabled" : "")>@Icon.ChevronRight()</button>
+    }
+</div>
+
+<div class="menu-grid" id="menu-grid">
+    @if (!Model.Any())
+    {
+        <p class="text-gray">Không có món ăn nào.</p>
+    }
+    else
+    {
+        foreach (var item in Model)
+        {
+            <div class="menu-item" data-id="@item.Id">
+                <div class="menu-item-imgwrap"><img src="@item.ImageUrl" alt="@item.Name" class="menu-item-img" /></div>
+                <div class="menu-item-body">
+                    <div class="menu-item-head">
+                        <span class="menu-item-name line-clamp-1">@item.Name</span>
+                        <span class="menu-item-price">@item.Price</span>
+                    </div>
+                    <p class="menu-item-desc line-clamp-2">@item.Description</p>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<div class="pagination mt @(showPagination ? "" : "hidden")" id="menu-pagination-bottom">
+    @if (showPagination)
+    {
+        <button type="button" class="pagination-btn" data-page-nav="prev" data-category="@category" data-page="@(pageNum - 1)" @(pageNum == 1 ? "disabled" : "")>@Icon.ChevronLeft()</button>
+        <span class="pagination-label">Trang @(pageNum) / @(totalPages)</span>
+        <button type="button" class="pagination-btn" data-page-nav="next" data-category="@category" data-page="@(pageNum + 1)" @(pageNum == totalPages ? "disabled" : "")>@Icon.ChevronRight()</button>
+    }
+</div>

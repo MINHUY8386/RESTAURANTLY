@@ -1,0 +1,6 @@
+@model MenuItem
+@{ ViewData["Title"] = "Thêm món ăn mới"; }
+<div class="card-panel">
+    <div class="card-panel-head"><h2>Thêm món ăn mới</h2></div>
+    @await Html.PartialAsync("_Form", Model)
+</div>

@@ -1,0 +1,105 @@
+@model List<UserAccount>
+@{
+    ViewData["Title"] = "Quản lý Người Dùng";
+    var search = ViewBag.Search as string ?? "";
+    var role = ViewBag.Role as string ?? "all";
+    var status = ViewBag.Status as string ?? "all";
+
+    string RoleText(UserRole r) => r switch { UserRole.Admin => "Quản trị viên", UserRole.Staff => "Nhân viên", _ => "Khách hàng" };
+    string RoleClass(UserRole r) => r switch { UserRole.Admin => "role-admin", UserRole.Staff => "role-staff", _ => "role-customer" };
+}
+
+<div class="card-panel">
+    <div class="card-panel-head">
+        <div>
+            <h2>Quản lý người dùng</h2>
+            <p style="font-size:.875rem;color:var(--gray-400);margin-top:.25rem;">Danh sách khách hàng, thành viên và phân quyền truy cập hệ thống.</p>
+        </div>
+        <a asp-action="Create" class="btn-rect-gold" style="display:flex;align-items:center;gap:.5rem;padding:.625rem 1.25rem;border-radius:8px;">@Icon.UserPlus()<span>Thêm người dùng</span></a>
+    </div>
+
+    <form method="get" asp-action="Index" class="user-toolbar">
+        <div class="search-wrap">
+            @Icon.Search()
+            <input type="text" name="search" placeholder="Tìm theo tên, email, số điện thoại..." value="@search" onchange="this.form.submit()" />
+        </div>
+        <select name="role" class="toolbar-select" onchange="this.form.submit()">
+            <option value="all" selected="@(role == "all")">Tất cả vai trò</option>
+            <option value="Customer" selected="@(role == "Customer")">Khách hàng</option>
+            <option value="Staff" selected="@(role == "Staff")">Nhân viên</option>
+            <option value="Admin" selected="@(role == "Admin")">Quản trị viên</option>
+        </select>
+        <select name="status" class="toolbar-select" onchange="this.form.submit()">
+            <option value="all" selected="@(status == "all")">Mọi trạng thái</option>
+            <option value="Active" selected="@(status == "Active")">Hoạt động</option>
+            <option value="Blocked" selected="@(status == "Blocked")">Bị khóa</option>
+        </select>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Họ tên &amp; Liên hệ</th><th>Vai trò</th><th>Đặt bàn / Chi tiêu</th><th>Trạng thái</th><th class="text-right">Hành động</th></tr></thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr class="empty-row"><td colspan="5">Không tìm thấy người dùng nào phù hợp với bộ lọc.</td></tr>
+                }
+                else
+                {
+                    foreach (var user in Model)
+                    {
+                        var lastWord = user.Name.Split(' ').Last();
+                        var initial = lastWord.Length > 0 ? lastWord.Substring(0, 1).ToUpper() : "U";
+                        <tr>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar">@initial</div>
+                                    <div>
+                                        <div class="name">@user.Name</div>
+                                        <div class="email">@user.Email</div>
+                                        <div class="phone">@user.Phone</div>
+                                        @if (user.IsGuestAccount)
+                                        {
+                                            <span class="role-badge role-customer" style="margin-top:.25rem;">Khách vãng lai</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge @RoleClass(user.Role)">@Icon.Shield("icon-xs") @RoleText(user.Role)</span></td>
+                            <td class="customer-stats">
+                                @if (user.Role == UserRole.Customer)
+                                {
+                                    <div class="count">@user.TotalReservations lượt</div>
+                                    <div class="spent">@user.TotalSpent.ToString("N0") VND</div>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--gray-500);font-size:.75rem;">—</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="ToggleStatus" asp-route-id="@user.Id" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="status-toggle-btn @(user.Status == UserStatus.Active ? "status-active" : "status-blocked")">
+                                        @if (user.Status == UserStatus.Active)
+                                        {
+                                            <span class="status-dot"></span><span>Hoạt động</span>
+                                        }
+                                        else
+                                        {
+                                            @Icon.Ban("icon-xs")<span>Bị khóa</span>
+                                        }
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-right row-actions">
+                                <a asp-action="Edit" asp-route-id="@user.Id" class="action-edit" title="Sửa thông tin">@Icon.Edit2("icon-sm")</a>
+                                <a asp-action="Delete" asp-route-id="@user.Id" class="action-delete" title="Xóa người dùng">@Icon.Trash2("icon-sm")</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,50 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+    Layout = "_Layout";
+}
+<div class="login-page">
+    <div class="login-bg"></div>
+    <div class="login-overlay"></div>
+    <div class="login-wrap fade-in-up">
+        <div class="login-head">
+            <a asp-controller="Home" asp-action="Index" class="header-logo logo">Restaurantly</a>
+            <p class="mode">Đăng ký tài khoản</p>
+        </div>
+        <div class="login-card">
+            <h2>Đăng ký</h2>
+
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <form asp-controller="Account" asp-action="Register" method="post" class="login-form">
+                @Html.AntiForgeryToken()
+                <div class="input-icon-wrap">
+                    <span class="icon-slot">@Icon.User("h-5 w-5")</span>
+                    <input asp-for="Name" placeholder="Họ tên của bạn" class="form-input" />
+                </div>
+                <div class="input-icon-wrap">
+                    <span class="icon-slot">@Icon.Mail("h-5 w-5")</span>
+                    <input asp-for="Email" type="email" placeholder="Địa chỉ Email" class="form-input" />
+                </div>
+                <div class="input-icon-wrap">
+                    <span class="icon-slot">@Icon.Phone("h-5 w-5")</span>
+                    <input asp-for="Phone" placeholder="Số điện thoại" class="form-input" />
+                </div>
+                <div class="input-icon-wrap">
+                    <span class="icon-slot">@Icon.Lock("h-5 w-5")</span>
+                    <input asp-for="Password" type="password" placeholder="Mật khẩu" class="form-input" />
+                </div>
+                <div class="input-icon-wrap">
+                    <span class="icon-slot">@Icon.Lock("h-5 w-5")</span>
+                    <input asp-for="ConfirmPassword" type="password" placeholder="Xác nhận mật khẩu" class="form-input" />
+                </div>
+                <button type="submit" class="btn btn-gold login-submit">Đăng ký</button>
+            </form>
+
+            <div class="login-footer">
+                <a asp-controller="Account" asp-action="Login" class="login-toggle-btn">Đã có tài khoản? Đăng nhập</a>
+                <a asp-controller="Home" asp-action="Index" class="login-back">&larr; Quay lại trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>

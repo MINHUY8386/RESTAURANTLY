@@ -1,0 +1,44 @@
+@model UserAccount
+@{ ViewData["Title"] = "Sửa thông tin người dùng"; }
+<div class="card-panel" style="max-width:36rem;">
+    <div class="card-panel-head"><h2>Sửa thông tin - @Model.Name</h2></div>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="user-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div><label>Họ và tên *</label><input asp-for="Name" /><span asp-validation-for="Name" class="field-validation-error"></span></div>
+        <div class="user-form-grid2">
+            <div><label>Email *</label><input asp-for="Email" /><span asp-validation-for="Email" class="field-validation-error"></span></div>
+            <div><label>Số điện thoại *</label><input asp-for="Phone" /><span asp-validation-for="Phone" class="field-validation-error"></span></div>
+        </div>
+        <div class="user-form-grid2">
+            <div><label>Vai trò</label>
+                <select asp-for="Role">
+                    <option value="Customer">Khách hàng</option>
+                    <option value="Staff">Nhân viên</option>
+                    <option value="Admin">Quản trị viên</option>
+                </select>
+            </div>
+            <div><label>Trạng thái</label>
+                <select asp-for="Status">
+                    <option value="Active">Hoạt động</option>
+                    <option value="Blocked">Bị khóa</option>
+                </select>
+            </div>
+        </div>
+        <div><label>Mật khẩu mới (để trống nếu không đổi)</label><input type="password" name="newPassword" placeholder="Mật khẩu mới" /></div>
+        <div class="customer-fields-box" id="um-customer-fields">
+            <p class="box-title">Thông tin khách hàng</p>
+            <div class="customer-fields-grid">
+                <div><label>Số lần đặt bàn</label><input asp-for="TotalReservations" type="number" min="0" /></div>
+                <div><label>Tổng chi tiêu (VND)</label><input asp-for="TotalSpent" type="number" min="0" /></div>
+            </div>
+        </div>
+
+        <div class="modal-actions" style="border-top:1px solid rgba(255,255,255,.05);">
+            <a asp-action="Index" class="btn-secondary">Hủy</a>
+            <button type="submit" class="btn-confirm">Lưu thay đổi</button>
+        </div>
+    </form>
+</div>

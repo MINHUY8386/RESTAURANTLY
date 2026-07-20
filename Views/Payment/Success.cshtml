@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Thanh toán thành công";
+    Layout = "_Layout";
+}
+<div class="payment-page">
+    <div class="payment-success fade-in-up">
+        @Icon.CheckCircle2("icon-2xl")
+        <h2>Thanh toán thành công!</h2>
+        <p class="desc">Cảm ơn bạn @ViewBag.Name đã đặt bàn. Tiền cọc đã được thanh toán thành công. Chúng tôi sẽ gửi thông tin chi tiết qua email.</p>
+        <p class="redirect">Đang tự động chuyển về trang chủ...</p>
+    </div>
+</div>
+<script>
+    setTimeout(function () { window.location.href = '@Url.Action("Index", "Home")'; }, 3000);
+</script>

@@ -1,0 +1,36 @@
+@model List<MenuItem>
+@{ ViewData["Title"] = "Quản lý Thực Đơn"; }
+
+<div class="card-panel">
+    <div class="card-panel-head">
+        <h2>Danh sách món ăn (@Model.Count)</h2>
+        <a asp-action="Create" class="btn-rect-gold" style="display:flex;align-items:center;gap:.5rem;">@Icon.Plus()<span>Thêm món mới</span></a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Hình ảnh</th><th>Tên món</th><th>Danh mục</th><th>Giá</th><th class="text-right">Thao tác</th></tr></thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr class="empty-row"><td colspan="5">Chưa có món ăn nào.</td></tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><img src="@item.ImageUrl" alt="@item.Name" class="table-thumb" /></td>
+                            <td class="text-white" style="font-weight:500;">@item.Name</td>
+                            <td>@Icon.CategoryLabel(item.Category)</td>
+                            <td class="text-gold" style="font-weight:500;">@item.Price</td>
+                            <td class="text-right row-actions" style="white-space:nowrap;">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="action-edit" title="Sửa">@Icon.Edit2("icon-sm")</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="action-delete" title="Xóa">@Icon.Trash2("icon-sm")</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

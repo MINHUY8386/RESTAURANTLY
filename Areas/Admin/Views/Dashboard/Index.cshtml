@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Tổng quan";
+    var recentReservations = ViewBag.RecentReservations as List<Reservation> ?? new();
+    var recentContacts = ViewBag.RecentContacts as List<ContactMessage> ?? new();
+
+    string StatusText(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Confirmed => "Đã xác nhận",
+        ReservationStatus.Completed => "Hoàn thành",
+        ReservationStatus.Cancelled => "Đã hủy",
+        _ => "Chờ xử lý"
+    };
+    string StatusClass(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Confirmed => "status-confirmed",
+        ReservationStatus.Completed => "status-completed",
+        ReservationStatus.Cancelled => "status-cancelled",
+        _ => "status-pending"
+    };
+}
+
+<div class="stat-grid" style="margin-bottom:2rem;">
+    <div class="stat-card"><div class="stat-icon">@Icon.Calendar()</div><div><p class="stat-label">Tổng đặt bàn</p><h3 class="stat-value">@ViewBag.TotalReservations</h3></div></div>
+    <div class="stat-card"><div class="stat-icon">@Icon.Utensils()</div><div><p class="stat-label">Món thực đơn</p><h3 class="stat-value">@ViewBag.TotalMenuItems</h3></div></div>
+    <div class="stat-card"><div class="stat-icon">@Icon.Users()</div><div><p class="stat-label">Nhân viên</p><h3 class="stat-value">@ViewBag.TotalStaff</h3></div></div>
+    <div class="stat-card"><div class="stat-icon">@Icon.Mail()</div><div><p class="stat-label">Tin nhắn liên hệ</p><h3 class="stat-value">@ViewBag.TotalContacts</h3></div></div>
+</div>
+
+<a asp-controller="Revenue" asp-action="Index" class="stat-card" style="display:flex;margin-bottom:2rem;text-decoration:none;border:1px solid rgba(205,164,94,.3);">
+    <div class="stat-icon">@Icon.Save()</div>
+    <div><p class="stat-label">Tổng doanh thu</p><h3 class="stat-value">@(((decimal)ViewBag.TotalRevenue).ToString("N0")) VND</h3></div>
+</a>
+
+<div class="dash-split">
+    <div class="panel">
+        <h3>Đặt bàn gần đây</h3>
+        @if (!recentReservations.Any())
+        {
+            <p class="empty-note">Chưa có thông tin đặt bàn.</p>
+        }
+        else
+        {
+            foreach (var res in recentReservations)
+            {
+                <div class="mini-row">
+                    <div><p class="name">@res.Name</p><p class="sub">@res.Date.ToString("dd/MM/yyyy") • @res.Time.ToString(@"hh\:mm") • @res.Guests người</p></div>
+                    <span class="status-badge @StatusClass(res.Status)">@StatusText(res.Status)</span>
+                </div>
+            }
+        }
+    </div>
+    <div class="panel">
+        <h3>Lời nhắn liên hệ gần đây</h3>
+        @if (!recentContacts.Any())
+        {
+            <p class="empty-note">Chưa có tin nhắn liên hệ.</p>
+        }
+        else
+        {
+            foreach (var msg in recentContacts)
+            {
+                <div class="contact-mini">
+                    <div class="contact-mini-top"><p class="name">@msg.Name</p><span class="date">@msg.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span></div>
+                    <p class="subject">@msg.Subject</p>
+                    <p class="msg">@msg.Message</p>
+                </div>
+            }
+        }
+    </div>
+</div>

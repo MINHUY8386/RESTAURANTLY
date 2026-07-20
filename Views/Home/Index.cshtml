@@ -1,0 +1,362 @@
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Trang chủ";
+    var settings = ViewBag.Settings as SystemSettings ?? new SystemSettings();
+    var staff = ViewBag.Staff as List<StaffItem> ?? new();
+    var allMenuItems = ViewBag.AllMenuItems as List<MenuItem> ?? new();
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var userName = User.FindFirst(ClaimTypes.Name)?.Value;
+    var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
+    var contactSuccess = TempData["ContactSuccess"] as string;
+    var contactError = TempData["ContactError"] as string;
+    var bookTableError = ViewBag.BookTableError == true;
+}
+
+<div class="bg-bg" style="min-height:100vh;">
+
+    <!-- HEADER -->
+    <header id="site-header" class="site-header">
+        <div id="header-topbar" class="header-topbar">
+            <div class="item">@Icon.Mail() <span>@settings.Email</span></div>
+            <div class="item" style="margin-left:1.5rem;">@Icon.Phone() <span>@settings.Phone</span></div>
+            <div class="header-topbar-right" style="margin-left:auto;">
+                <span class="lang-active">Vi</span>
+                <span class="lang-inactive">En</span>
+            </div>
+        </div>
+
+        <div class="header-main">
+            <a asp-controller="Home" asp-action="Index" class="header-logo">@settings.RestaurantName</a>
+            <nav class="header-nav">
+                <button class="nav-link" data-scroll="hero">Trang chủ</button>
+                <button class="nav-link" data-scroll="about">Giới thiệu</button>
+                <button class="nav-link" data-scroll="menu">Thực đơn</button>
+                <button class="nav-link" data-scroll="chefs">Đầu bếp</button>
+                <button class="nav-link" data-scroll="contact">Liên hệ</button>
+                @if (isAuth)
+                {
+                    <div class="header-user-pill">
+                        <span class="hi">Hi, <strong class="text-gold">@userName</strong></span>
+                        @if (userRole != "Admin" && userRole != "Staff")
+                        {
+                            <a asp-controller="Account" asp-action="MyAccount" class="admin-link">Đơn hàng</a>
+                        }
+                        @if (userRole == "Admin" || userRole == "Staff")
+                        {
+                            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="admin-link">Quản trị</a>
+                        }
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="logout-btn">Thoát</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="header-login-link">Đăng nhập</a>
+                }
+                <button class="btn btn-outline-gold" style="padding:.45rem 1.15rem;font-size:.78rem;white-space:nowrap;" data-scroll="book-a-table">Đặt bàn</button>
+            </nav>
+            <button class="header-mobile-toggle" id="mobile-toggle-btn">@Icon.Menu()</button>
+        </div>
+
+        <div class="header-mobile-menu" id="mobile-menu">
+            <button class="mobile-nav-link" data-scroll="hero">Trang chủ</button>
+            <button class="mobile-nav-link" data-scroll="about">Giới thiệu</button>
+            <button class="mobile-nav-link" data-scroll="menu">Thực đơn</button>
+            <button class="mobile-nav-link" data-scroll="chefs">Đầu bếp</button>
+            <button class="mobile-nav-link" data-scroll="contact">Liên hệ</button>
+            @if (isAuth)
+            {
+                <div class="mobile-user-block">
+                    <span class="hi">Xin chào, <strong class="text-gold">@userName</strong></span>
+                    @if (userRole != "Admin" && userRole != "Staff")
+                    {
+                        <a asp-controller="Account" asp-action="MyAccount" class="mobile-admin-link">Đơn hàng</a>
+                    }
+                    @if (userRole == "Admin" || userRole == "Staff")
+                    {
+                        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="mobile-admin-link">Quản trị hệ thống</a>
+                    }
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="mobile-logout-btn">Đăng xuất</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="mobile-nav-link" style="display:block;">Đăng nhập</a>
+            }
+            <button class="btn btn-outline-gold mobile-book-btn" data-scroll="book-a-table">Đặt bàn</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section id="hero" class="hero">
+            <div class="hero-bg"></div>
+            <div class="container hero-inner">
+                <div class="hero-flex">
+                    <div class="hero-text fade-in-up">
+                        <h1 class="hero-title font-serif">Chào mừng đến với <span class="text-gold">@settings.RestaurantName</span></h1>
+                        <p class="hero-subtitle">Mang đến những món ăn tuyệt vời trong hơn 18 năm qua!</p>
+                    </div>
+                    <div class="hero-play-wrap fade-in-up" style="animation-delay:.2s;opacity:0;">
+                        <a href="https://www.youtube.com/watch?v=Y7f98aduVJ8" target="_blank" rel="noopener noreferrer" class="hero-play-btn">
+                            <div class="hero-play-inner">@Icon.Play()</div>
+                            <div class="hero-ping"></div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="section bg-surface">
+            <div class="container">
+                <div class="about-flex">
+                    <div class="about-col about-order-2">
+                        <h3 class="about-heading">Trải nghiệm ẩm thực tuyệt vời</h3>
+                        <p class="about-lead">Chúng tôi cung cấp những món ăn ngon nhất với nguyên liệu tươi sạch, mang lại trải nghiệm ẩm thực đáng nhớ cho mọi thực khách.</p>
+                        <ul class="about-list">
+                            <li>@Icon.Check()<span>Chất lượng thực phẩm luôn được đặt lên hàng đầu trong mỗi món ăn.</span></li>
+                            <li>@Icon.Check()<span>Không gian nhà hàng sang trọng, ấm cúng và thoải mái.</span></li>
+                            <li>@Icon.Check()<span>Đội ngũ nhân viên phục vụ chuyên nghiệp, tận tâm và luôn sẵn sàng hỗ trợ chu đáo.</span></li>
+                        </ul>
+                        <p class="text-gray">Với nhiều năm kinh nghiệm trong ngành ẩm thực, nhà hàng cam kết mang đến cho quý khách những bữa ăn ngon miệng và những khoảnh khắc tuyệt vời bên gia đình và người thân.</p>
+                    </div>
+                    <div class="about-col about-order-1">
+                        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1974&auto=format&fit=crop" alt="Restaurant Interior" class="about-img hover-scale-slow" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHY US -->
+        <section id="why-us" class="section bg-bg">
+            <div class="container">
+                <div class="section-head">
+                    <h2 class="section-eyebrow">Tại sao chọn chúng tôi<span class="line"></span></h2>
+                    <p class="section-title">Lý do chọn nhà hàng của chúng tôi</p>
+                </div>
+                <div class="whyus-grid">
+                    <div class="whyus-card"><span class="whyus-num">01</span><h4 class="whyus-title">Thực đơn đa dạng</h4><p class="whyus-desc">Các món ăn được chế biến đa dạng, tinh tế, phù hợp với mọi khẩu vị của thực khách.</p></div>
+                    <div class="whyus-card"><span class="whyus-num">02</span><h4 class="whyus-title">Nguyên liệu tươi sạch</h4><p class="whyus-desc">Đảm bảo vệ sinh an toàn thực phẩm, nguyên liệu được lựa chọn và nhập mới mỗi ngày.</p></div>
+                    <div class="whyus-card"><span class="whyus-num">03</span><h4 class="whyus-title">Đầu bếp tài ba</h4><p class="whyus-desc">Đội ngũ đầu bếp giàu kinh nghiệm và tận tâm với nghề, luôn sáng tạo không ngừng.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MENU -->
+        <section id="menu" class="section bg-surface">
+            <div class="container">
+                <div class="section-head">
+                    <h2 class="section-eyebrow">Thực đơn<span class="line"></span></h2>
+                    <p class="section-title">Khám phá thực đơn hấp dẫn</p>
+                </div>
+                <div class="menu-filters">
+                    <ul id="menu-filter-list">
+                        <li><button type="button" class="filter-btn active" data-filter="all">Tất cả</button></li>
+                        <li><button type="button" class="filter-btn" data-filter="starters">Khai vị</button></li>
+                        <li><button type="button" class="filter-btn" data-filter="salads">Salad</button></li>
+                        <li><button type="button" class="filter-btn" data-filter="specialty">Đặc sản</button></li>
+                    </ul>
+                </div>
+                <div id="menu-grid-container" data-menu-url="@Url.Action("MenuGrid", "Home")" data-details-url="@Url.Action("MenuDetails", "Home")">
+                    <!-- filled by AJAX (site.js) on load -->
+                    <div class="pagination mb hidden" id="menu-pagination-top"></div>
+                    <div class="menu-grid" id="menu-grid"></div>
+                    <div class="pagination mt hidden" id="menu-pagination-bottom"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOOK A TABLE -->
+        <section id="book-a-table" class="section bg-bg">
+            <div class="container">
+                <div class="section-head">
+                    <h2 class="section-eyebrow">Đặt bàn<span class="line"></span></h2>
+                    <p class="section-title">Đặt bàn ngay</p>
+                </div>
+
+                @if (bookTableError)
+                {
+                    <div class="validation-summary-errors" asp-validation-summary="All"></div>
+                }
+
+                <form id="book-form" class="book-form fade-in-up" asp-controller="Home" asp-action="BookTable" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="PreOrderItemsRaw" id="bt-preorder-raw" value="" />
+                    <div class="book-grid">
+                        <input name="Name" type="text" placeholder="Tên của bạn" required class="form-input" id="bt-name" value="@(isAuth ? userName : "")" />
+                        <input name="Email" type="email" placeholder="Email của bạn" required class="form-input" id="bt-email" value="@(isAuth ? User.FindFirst(ClaimTypes.Email)?.Value : "")" />
+                        <input name="Phone" type="tel" placeholder="Số điện thoại" required class="form-input" id="bt-phone" />
+                        <input name="Date" type="date" required class="form-input" />
+                        <input name="Time" type="time" required class="form-input" />
+                        <input name="Guests" type="number" placeholder="Số người" required min="1" class="form-input" id="bt-guests" value="1" />
+                    </div>
+                    <div style="margin-bottom:1.5rem;">
+                        <select name="TableLocation" class="form-select">
+                            <option value="Bất kỳ">Vị trí bàn: Bất kỳ</option>
+                            <option value="Gần cửa sổ">Gần cửa sổ</option>
+                            <option value="Ngoài trời">Ngoài trời</option>
+                            <option value="Phòng riêng">Phòng riêng</option>
+                            <option value="Trung tâm sảnh">Trung tâm sảnh</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom:1.5rem;">
+                        <label class="text-white" style="display:block;margin-bottom:.75rem;">Tùy chọn gọi món</label>
+                        <div class="preorder-toggle">
+                            <button type="button" class="preorder-btn active" data-mode="later">Chọn món tại nhà hàng</button>
+                            <button type="button" class="preorder-btn" data-mode="preorder">Đặt món trước</button>
+                        </div>
+                        <input type="hidden" name="PreOrderMode" id="bt-preorder-mode" value="later" />
+                        <div class="preorder-list hidden" id="preorder-list">
+                            @foreach (var item in allMenuItems)
+                            {
+                                <div class="preorder-row" data-id="@item.Id" data-name="@item.Name">
+                                    <div class="preorder-row-left">
+                                        <img src="@item.ImageUrl" alt="@item.Name" />
+                                        <div><h4>@item.Name</h4><span>@item.Price</span></div>
+                                    </div>
+                                    <div class="qty-controls">
+                                        <button type="button" class="qty-btn" data-action="dec">-</button>
+                                        <span class="qty-value">0</span>
+                                        <button type="button" class="qty-btn" data-action="inc">+</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:2rem;">
+                        <textarea name="Message" rows="5" placeholder="Lời nhắn" class="form-textarea"></textarea>
+                    </div>
+
+                    <div class="deposit-box">
+                        <p class="text-white">Tiền cọc giữ bàn (@settings.DepositPerGuest.ToString("N0") VND / người): <span class="amount" id="deposit-amount" data-rate="@settings.DepositPerGuest">0 VND</span></p>
+                        <p class="note">Vui lòng thanh toán tiền cọc sau khi đặt bàn. Thông tin thanh toán sẽ được gửi qua Email.</p>
+                    </div>
+
+                    <div class="book-submit">
+                        <button type="submit" class="btn btn-gold">Tiếp tục thanh toán cọc</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- CHEFS -->
+        <section id="chefs" class="section bg-bg">
+            <div class="container" style="text-align:center;">
+                <h2 class="section-eyebrow" style="justify-content:center;">Đội ngũ</h2>
+                <p class="section-title" style="margin-bottom:3rem;">Đầu bếp Trứ danh</p>
+                <div class="chefs-grid">
+                    @foreach (var chef in staff)
+                    {
+                        <div class="chef-card">
+                            <div class="chef-imgwrap"><img src="@(chef.ImageUrl ?? "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop")" alt="@chef.Name" class="chef-img" /></div>
+                            <h4 class="chef-name">@chef.Name</h4>
+                            <p class="chef-pos">@chef.Position</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="section bg-surface">
+            <div class="container">
+                <div class="section-head">
+                    <h2 class="section-eyebrow">Liên hệ<span class="line"></span></h2>
+                    <p class="section-title">Liên hệ với chúng tôi</p>
+                </div>
+                <div class="contact-map">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3724.0968141444583!2d105.8475518!3d21.0288251!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ab953357c995%3A0x1babf6f26f29d1e5!2zNzUgUC4gSGFuZyBCw7RuZywgSMOgbmcgQsO0bmcsIEhvw6BuIEtp4bq_bSwgSMOgIE7hu5lpLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1700000000000!5m2!1svi!2s" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <div class="contact-info-item"><div class="contact-info-icon">@Icon.MapPin()</div><div><h3>Địa chỉ</h3><p>@settings.Address</p></div></div>
+                        <div class="contact-info-item"><div class="contact-info-icon">@Icon.Clock()</div><div><h3>Giờ mở cửa</h3><p style="white-space:pre-line;">@settings.OpenHours</p></div></div>
+                        <div class="contact-info-item"><div class="contact-info-icon">@Icon.Phone()</div><div><h3>Điện thoại</h3><p>@settings.Phone</p></div></div>
+                        <div class="contact-info-item"><div class="contact-info-icon">@Icon.Mail()</div><div><h3>Email</h3><p>@settings.Email</p></div></div>
+                    </div>
+                    <div>
+                        @if (!string.IsNullOrEmpty(contactSuccess))
+                        {
+                            <div class="alert-box success">@contactSuccess</div>
+                        }
+                        @if (!string.IsNullOrEmpty(contactError))
+                        {
+                            <div class="alert-box error">@contactError</div>
+                        }
+                        <form asp-controller="Home" asp-action="Contact" method="post" class="contact-form">
+                            @Html.AntiForgeryToken()
+                            <div class="contact-form-grid">
+                                <input name="Name" type="text" placeholder="Tên của bạn" required class="form-input" value="@(isAuth ? userName : "")" />
+                                <input name="Email" type="email" placeholder="Email của bạn" required class="form-input" value="@(isAuth ? User.FindFirst(ClaimTypes.Email)?.Value : "")" />
+                            </div>
+                            <input name="Subject" type="text" placeholder="Tiêu đề" required class="form-input" />
+                            <textarea name="Message" rows="6" placeholder="Lời nhắn" required class="form-textarea"></textarea>
+                            <div style="text-align:center;padding-top:1rem;">
+                                <button type="submit" class="btn btn-gold">Gửi tin nhắn</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <a asp-controller="Home" asp-action="Index" class="footer-logo">@settings.RestaurantName</a>
+                <div class="footer-addr">
+                    <p>@settings.Address</p>
+                    <p class="mt"><strong>Phone:</strong> @settings.Phone</p>
+                    <p><strong>Email:</strong> @settings.Email</p>
+                </div>
+                <div class="footer-social">
+                    <a href="@(settings.TwitterUrl ?? "#")" target="_blank" rel="noopener noreferrer">X</a>
+                    <a href="@(settings.FacebookUrl ?? "#")" target="_blank" rel="noopener noreferrer">F</a>
+                    <a href="@(settings.InstagramUrl ?? "#")" target="_blank" rel="noopener noreferrer">I</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="footer-heading">Liên kết hữu ích</h4>
+                <ul class="footer-links">
+                    <li><a href="#" class="hover-gold">Trang chủ</a></li>
+                    <li><a href="#" class="hover-gold">Giới thiệu</a></li>
+                    <li><a href="#" class="hover-gold">Dịch vụ</a></li>
+                    <li><a href="#" class="hover-gold">Điều khoản dịch vụ</a></li>
+                    <li><a href="#" class="hover-gold">Chính sách bảo mật</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-heading">Dịch vụ của chúng tôi</h4>
+                <ul class="footer-links">
+                    <li><a href="#" class="hover-gold">Đặt tiệc</a></li>
+                    <li><a href="#" class="hover-gold">Phục vụ tận nơi</a></li>
+                    <li><a href="#" class="hover-gold">Tổ chức sự kiện</a></li>
+                    <li><a href="#" class="hover-gold">Thực đơn thiết kế riêng</a></li>
+                    <li><a href="#" class="hover-gold">Lớp học nấu ăn</a></li>
+                </ul>
+            </div>
+            <div class="footer-newsletter">
+                <h4 class="footer-heading">Đăng ký nhận tin</h4>
+                <p>Đăng ký nhận bản tin của chúng tôi để nhận những tin tức mới nhất!</p>
+                <div class="footer-subscribe">
+                    <input type="email" placeholder="Địa chỉ Email" />
+                    <button type="button">Đăng ký</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; Bản quyền <strong>@settings.RestaurantName</strong>. Bảo lưu mọi quyền.</p>
+            <p class="small">Chuyển đổi sang ASP.NET Core MVC theo cấu trúc bài học Ngô Văn Linh</p>
+        </div>
+    </footer>
+</div>

@@ -1,0 +1,20 @@
+@model MenuItem
+<div class="modal-overlay fade-in" id="menu-modal-overlay">
+    <div class="modal-box w-2xl" id="menu-modal-box">
+        <div class="modal-header">
+            <h3>Chi tiết món ăn</h3>
+            <button type="button" class="modal-close" id="menu-modal-close">@Icon.X()</button>
+        </div>
+        <div class="menu-detail-body">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="menu-detail-img" />
+            <div class="menu-detail-info">
+                <h4 class="menu-detail-name">@Model.Name</h4>
+                <span class="menu-detail-price">@Model.Price</span>
+                <p class="menu-detail-desc">@Model.Description</p>
+                <div class="menu-detail-footer">
+                    <button type="button" class="btn btn-gold" id="menu-detail-book-btn">Đặt bàn ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+    Layout = "_Layout";
+}
+<div class="login-page">
+    <div class="login-overlay"></div>
+    <div class="login-wrap fade-in-up" style="text-align:center;">
+        <div class="login-card">
+            <h2 class="text-danger">403 - Không có quyền truy cập</h2>
+            <p style="color:var(--gray-400);margin-bottom:1.5rem;">Tài khoản của bạn không có quyền truy cập trang quản trị.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-gold">Về trang chủ</a>
+        </div>
+    </div>
+</div>

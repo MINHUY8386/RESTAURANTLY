@@ -1,0 +1,125 @@
+@model PaymentViewModel
+@{
+    ViewData["Title"] = "Thanh toán";
+    Layout = "_Layout";
+    var r = Model.Reservation;
+    var hasPreOrder = r.PreOrderMode == PreOrderMode.PreOrder && r.PreOrderItems.Any();
+    var bankLabels = new Dictionary<string, string>
+    {
+        { "bidv", "BIDV - Ngân hàng TMCP Đầu tư và Phát triển Việt Nam" },
+        { "vcb", "Vietcombank" },
+        { "mbbank", "MB Bank" },
+        { "techcombank", "Techcombank" },
+        { "acb", "ACB" },
+        { "vietinbank", "VietinBank" },
+    };
+    var bankLabel = bankLabels.TryGetValue(Model.BankCode.ToLower(), out var lbl) ? lbl : Model.BankCode.ToUpper();
+}
+<div class="payment-page">
+    <div class="payment-grid">
+        <div class="payment-card">
+            <a asp-controller="Home" asp-action="Index" class="payment-back">@Icon.ArrowLeft() Quay lại</a>
+            <h2>Thông tin đặt bàn</h2>
+            <div class="summary-row"><span class="label">Khách hàng:</span><span class="value">@r.Name</span></div>
+            <div class="summary-row"><span class="label">Ngày giờ:</span><span class="value">@r.Date.ToString("dd/MM/yyyy") lúc @r.Time.ToString(@"hh\:mm")</span></div>
+            <div class="summary-row"><span class="label">Số người:</span><span class="value">@r.Guests người</span></div>
+            <div class="summary-row"><span class="label">Vị trí:</span><span class="value">@r.TableLocation</span></div>
+
+            @if (hasPreOrder)
+            {
+                <div class="summary-items">
+                    <span class="label">Món đã đặt:</span>
+                    <ul>
+                        @foreach (var item in r.PreOrderItems)
+                        {
+                            <li><span>@item.MenuItemName</span><span>x@item.Quantity</span></li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="summary-total">
+                <div>
+                    <p class="caption">Tổng tiền cọc cần thanh toán</p>
+                    <p class="amount">@r.DepositAmount.ToString("N0") VND</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="payment-card">
+            <h2>Thanh toán cọc</h2>
+            <form asp-controller="Payment" asp-action="Confirm" method="post" id="payment-form">
+                @Html.AntiForgeryToken()
+                <div class="pay-methods">
+                    <button type="button" class="pay-method-btn active" data-pay-method="qr">@Icon.QrCode("icon-xl") <span>Chuyển khoản QR</span></button>
+                    <button type="button" class="pay-method-btn" data-pay-method="card">@Icon.CreditCard("icon-xl") <span>Thẻ tín dụng</span></button>
+                </div>
+                <input type="hidden" name="method" id="pay-method-input" value="qr" />
+
+                <div class="pay-body">
+                    <div id="pay-body-qr">
+                        <div class="qr-box">
+                            <img src="@Model.QrImageUrl" alt="VietQR Code" />
+                            <p class="caption">Quét mã QR bằng ứng dụng ngân hàng hoặc ví (VietQR)</p>
+                            <div class="qr-detail">
+                                <p><strong>Ngân hàng:</strong> @bankLabel</p>
+                                <p><strong>Số tài khoản:</strong> @Model.BankAccountNumber</p>
+                                <p><strong>Chủ tài khoản:</strong> @Model.BankAccountName</p>
+                                <p><strong>Số tiền:</strong> @r.DepositAmount.ToString("N0") VND</p>
+                                <p><strong>Nội dung chuyển khoản:</strong> DAT BAN @r.Name @r.Phone</p>
+                            </div>
+                        </div>
+
+                        @if (Model.BankAppDeeplinks.Any())
+                        {
+                            <div class="bank-app-links">
+                                <p class="bank-app-links-title">Hoặc mở nhanh ứng dụng để thanh toán (trên điện thoại):</p>
+                                <div class="bank-app-links-grid">
+                                    @foreach (var link in Model.BankAppDeeplinks)
+                                    {
+                                        <a href="@link.Url" target="_blank" rel="noopener noreferrer" class="bank-app-link-btn">@link.AppName</a>
+                                    }
+                                </div>
+                                <p class="bank-app-links-note">Cần đã cài đặt ứng dụng tương ứng trên máy. Nếu không thấy app mình dùng trong danh sách, hãy quét mã QR ở trên bằng app đó.</p>
+                            </div>
+                        }
+                    </div>
+                    <div id="pay-body-card" class="hidden">
+                        <div class="card-fields">
+                            <div><label>Số thẻ</label><input type="text" placeholder="0000 0000 0000 0000" class="form-input-dark" /></div>
+                            <div><label>Tên trên thẻ</label><input type="text" placeholder="NGUYEN VAN A" class="form-input-dark" style="text-transform:uppercase;" /></div>
+                            <div class="card-fields-row">
+                                <div><label>Ngày hết hạn</label><input type="text" placeholder="MM/YY" class="form-input-dark" /></div>
+                                <div><label>CVV</label><input type="text" placeholder="123" class="form-input-dark" /></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="pay-submit" id="pay-confirm-btn">
+                    Xác nhận thanh toán @r.DepositAmount.ToString("N0") VND
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('payment-form').addEventListener('submit', function () {
+            var btn = document.getElementById('pay-confirm-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span style="display:flex;align-items:center;">@Icon.Spinner("spinner") Đang xử lý thanh toán...</span>';
+        });
+        document.querySelectorAll('[data-pay-method]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('[data-pay-method]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                var method = btn.getAttribute('data-pay-method');
+                document.getElementById('pay-method-input').value = method;
+                document.getElementById('pay-body-qr').classList.toggle('hidden', method !== 'qr');
+                document.getElementById('pay-body-card').classList.toggle('hidden', method !== 'card');
+            });
+        });
+    </script>
+}

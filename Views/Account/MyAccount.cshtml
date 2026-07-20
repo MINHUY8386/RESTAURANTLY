@@ -1,0 +1,122 @@
+@model MyAccountViewModel
+@{
+    ViewData["Title"] = "Tài khoản của tôi";
+    Layout = "_Layout";
+
+    string StatusText(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Confirmed => "Đã xác nhận",
+        ReservationStatus.Completed => "Hoàn thành",
+        ReservationStatus.Cancelled => "Đã hủy",
+        _ => "Chờ xử lý"
+    };
+    string StatusClass(ReservationStatus s) => s switch
+    {
+        ReservationStatus.Confirmed => "status-confirmed",
+        ReservationStatus.Completed => "status-completed",
+        ReservationStatus.Cancelled => "status-cancelled",
+        _ => "status-pending"
+    };
+    string MsgStatusText(ContactMessageStatus s) => s switch
+    {
+        ContactMessageStatus.Read => "Đã đọc",
+        ContactMessageStatus.Replied => "Đã phản hồi",
+        _ => "Chưa đọc"
+    };
+    string MsgBadgeStyle(ContactMessageStatus s) => s switch
+    {
+        ContactMessageStatus.Read => "color:var(--blue-400);background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.2);",
+        ContactMessageStatus.Replied => "color:var(--green-400);background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.2);",
+        _ => "color:var(--yellow-400);background:rgba(250,204,21,.1);border-color:rgba(250,204,21,.2);"
+    };
+}
+
+<div class="payment-page" style="align-items:flex-start;padding-top:3rem;padding-bottom:3rem;">
+    <div style="width:100%;max-width:56rem;margin:0 auto;">
+
+        <a asp-controller="Home" asp-action="Index" class="payment-back" style="margin-bottom:1.5rem;display:inline-flex;">@Icon.ArrowLeft() Về trang chủ</a>
+
+        <div class="payment-card" style="margin-bottom:1.5rem;">
+            <h2 style="border:none;margin-bottom:.5rem;padding-bottom:0;">Xin chào, @Model.CurrentUser.Name</h2>
+            <p style="color:var(--gray-400);font-size:.875rem;">@Model.CurrentUser.Email &nbsp;•&nbsp; @Model.CurrentUser.Phone</p>
+        </div>
+
+        <div class="payment-card" style="margin-bottom:1.5rem;">
+            <h2>Lịch sử đặt bàn (@Model.Reservations.Count)</h2>
+
+            @if (!Model.Reservations.Any())
+            {
+                <p class="empty-note">Bạn chưa có đơn đặt bàn nào. <a asp-controller="Home" asp-action="Index" class="text-gold">Đặt bàn ngay</a>.</p>
+            }
+            else
+            {
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    @foreach (var r in Model.Reservations)
+                    {
+                        <div class="mini-row" style="flex-direction:column;align-items:stretch;gap:.5rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem;">
+                                <div>
+                                    <p class="name">@r.Date.ToString("dd/MM/yyyy") lúc @r.Time.ToString(@"hh\:mm") — @r.Guests người</p>
+                                    <p class="sub">Vị trí: @r.TableLocation @(r.IsPaid ? "• Đã thanh toán cọc" : "• Chưa thanh toán cọc")</p>
+                                </div>
+                                <span class="status-badge @StatusClass(r.Status)">@StatusText(r.Status)</span>
+                            </div>
+                            <div style="font-size:.8rem;color:var(--gray-400);">
+                                Tiền cọc: <span class="text-gold" style="font-weight:600;">@r.DepositAmount.ToString("N0") VND</span>
+                            </div>
+                            @if (r.PreOrderMode == PreOrderMode.PreOrder && r.PreOrderItems.Any())
+                            {
+                                <div style="font-size:.8rem;color:var(--gray-400);">
+                                    Món đã đặt trước: @string.Join(", ", r.PreOrderItems.Select(i => $"{i.MenuItemName} (x{i.Quantity})"))
+                                </div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(r.Message))
+                            {
+                                <div style="font-size:.8rem;color:var(--gray-400);">Lời nhắn của bạn: <em>@r.Message</em></div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="payment-card">
+            <h2>Tin nhắn liên hệ đã gửi (@Model.Messages.Count)</h2>
+
+            @if (!Model.Messages.Any())
+            {
+                <p class="empty-note">Bạn chưa gửi tin nhắn liên hệ nào.</p>
+            }
+            else
+            {
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    @foreach (var m in Model.Messages)
+                    {
+                        <div class="mini-row" style="flex-direction:column;align-items:stretch;gap:.5rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem;">
+                                <div>
+                                    <p class="name">@m.Subject</p>
+                                    <p class="sub">Gửi lúc: @m.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                                </div>
+                                <span class="status-badge" style="@MsgBadgeStyle(m.Status)">@MsgStatusText(m.Status)</span>
+                            </div>
+                            <div class="msg-detail-content" style="font-size:.8rem;">@m.Message</div>
+
+                            @if (!string.IsNullOrWhiteSpace(m.ReplyText))
+                            {
+                                <div class="reply-block" style="margin-top:.25rem;padding-top:.75rem;">
+                                    <h4>@Icon.Reply("icon-xs") Phản hồi từ nhà hàng @(m.RepliedAt != null ? $"({m.RepliedAt.Value.ToString("dd/MM/yyyy HH:mm")})" : "")</h4>
+                                    <div class="msg-detail-content" style="font-size:.8rem;border-color:rgba(205,164,94,.3);">@m.ReplyText</div>
+                                </div>
+                            }
+                            else
+                            {
+                                <p style="font-size:.75rem;color:var(--gray-500);margin:0;">Nhà hàng chưa phản hồi tin nhắn này.</p>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

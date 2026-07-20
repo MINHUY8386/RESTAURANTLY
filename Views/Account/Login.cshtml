@@ -1,0 +1,44 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_Layout";
+    var registerSuccess = TempData["RegisterSuccess"] as string;
+}
+<div class="login-page">
+    <div class="login-bg"></div>
+    <div class="login-overlay"></div>
+    <div class="login-wrap fade-in-up">
+        <div class="login-head">
+            <a asp-controller="Home" asp-action="Index" class="header-logo logo">Restaurantly</a>
+            <p class="mode">Đăng nhập</p>
+        </div>
+        <div class="login-card">
+            <h2>Đăng nhập</h2>
+
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            @if (!string.IsNullOrEmpty(registerSuccess))
+            {
+                <div class="alert-success">@registerSuccess</div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post" class="login-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
+                <div class="input-icon-wrap">
+                    <span class="icon-slot">@Icon.User("h-5 w-5")</span>
+                    <input asp-for="UsernameOrEmail" placeholder="Tên đăng nhập hoặc Email" class="form-input" />
+                </div>
+                <div class="input-icon-wrap">
+                    <span class="icon-slot">@Icon.Lock("h-5 w-5")</span>
+                    <input asp-for="Password" type="password" placeholder="Mật khẩu" class="form-input" />
+                </div>
+                <button type="submit" class="btn btn-gold login-submit">Đăng nhập</button>
+            </form>
+
+            <div class="login-footer">
+                <a asp-controller="Account" asp-action="Register" class="login-toggle-btn">Chưa có tài khoản? Đăng ký ngay</a>
+                <a asp-controller="Home" asp-action="Index" class="login-back">&larr; Quay lại trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Lỗi";
+    Layout = "_Layout";
+}
+<div class="login-page">
+    <div class="login-overlay"></div>
+    <div class="login-wrap fade-in-up" style="text-align:center;">
+        <div class="login-card">
+            <h2 class="text-danger">Đã xảy ra lỗi</h2>
+            <p style="color:var(--gray-400);margin-bottom:1.5rem;">Xin lỗi, có lỗi xảy ra khi xử lý yêu cầu của bạn.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-gold">Về trang chủ</a>
+        </div>
+    </div>
+</div>

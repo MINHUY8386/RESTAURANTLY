@@ -1,0 +1,45 @@
+@model SystemSettings
+@{ ViewData["Title"] = "Cài đặt Hệ thống"; }
+
+<div class="card-panel">
+    <div class="card-panel-head"><h2>Cài đặt Hệ thống</h2></div>
+    <form asp-action="Index" method="post" class="system-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="system-grid">
+            <div class="system-col">
+                <h3>Thông tin chung</h3>
+                <div class="field"><label>Tên nhà hàng</label><input asp-for="RestaurantName" class="form-input" /><span asp-validation-for="RestaurantName" class="field-validation-error"></span></div>
+                <div class="field"><label>Địa chỉ</label><input asp-for="Address" class="form-input" /><span asp-validation-for="Address" class="field-validation-error"></span></div>
+                <div class="field"><label>Giờ mở cửa</label><textarea asp-for="OpenHours" rows="3" class="form-textarea form-input"></textarea></div>
+                <div class="field"><label>Tiền cọc mỗi khách (VND)</label><input asp-for="DepositPerGuest" type="number" min="0" step="10000" class="form-input" /></div>
+            </div>
+            <div class="system-col">
+                <h3>Liên hệ &amp; Mạng xã hội</h3>
+                <div class="field"><label>Số điện thoại</label><input asp-for="Phone" class="form-input" /><span asp-validation-for="Phone" class="field-validation-error"></span></div>
+                <div class="field"><label>Email</label><input asp-for="Email" class="form-input" /><span asp-validation-for="Email" class="field-validation-error"></span></div>
+                <div class="field"><label>Facebook URL</label><input asp-for="FacebookUrl" class="form-input" /></div>
+                <div class="field"><label>Instagram URL</label><input asp-for="InstagramUrl" class="form-input" /></div>
+                <div class="field"><label>Twitter (X) URL</label><input asp-for="TwitterUrl" class="form-input" /></div>
+            </div>
+        </div>
+
+        <div class="system-grid">
+            <div class="system-col" style="grid-column: 1 / -1;">
+                <h3>Tài khoản nhận tiền cọc (VietQR)</h3>
+                <p style="font-size:.8rem;color:var(--gray-400);margin-top:-.5rem;">Thông tin này dùng để tạo mã QR thanh toán thật ở trang Thanh toán của khách hàng. Mã ngân hàng phải theo chuẩn VietQR (vd: bidv, vcb, mbbank, techcombank, acb, vietinbank...).</p>
+                <div class="user-form-grid2">
+                    <div class="field"><label>Mã ngân hàng (VietQR)</label><input asp-for="BankCode" class="form-input" placeholder="vd: bidv" /><span asp-validation-for="BankCode" class="field-validation-error"></span></div>
+                    <div class="field"><label>Số tài khoản</label><input asp-for="BankAccountNumber" class="form-input" /><span asp-validation-for="BankAccountNumber" class="field-validation-error"></span></div>
+                </div>
+                <div class="field"><label>Tên chủ tài khoản (không dấu, IN HOA)</label><input asp-for="BankAccountName" class="form-input" placeholder="vd: LE NGUYEN MINH HUY" /><span asp-validation-for="BankAccountName" class="field-validation-error"></span></div>
+            </div>
+        </div>
+
+        <div class="system-submit-row">
+            <button type="submit" class="btn-rect-gold" style="display:flex;align-items:center;gap:.5rem;padding:.75rem 1.5rem;">@Icon.Save()<span>Lưu cài đặt</span></button>
+        </div>
+    </form>
+</div>

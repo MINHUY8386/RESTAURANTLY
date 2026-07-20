@@ -1,0 +1,6 @@
+@model StaffItem
+@{ ViewData["Title"] = "Thêm nhân viên mới"; }
+<div class="card-panel">
+    <div class="card-panel-head"><h2>Thêm nhân viên mới</h2></div>
+    @await Html.PartialAsync("_Form", Model)
+</div>

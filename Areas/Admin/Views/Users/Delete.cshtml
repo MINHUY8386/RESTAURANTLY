@@ -1,0 +1,16 @@
+@model UserAccount
+@{ ViewData["Title"] = "Xóa người dùng"; }
+<div class="card-panel" style="max-width:32rem;margin:0 auto;">
+    <div class="confirm-dialog">
+        <div class="confirm-icon">@Icon.Trash2("icon-xl")</div>
+        <h3>Xác nhận xóa người dùng</h3>
+        <p>Bạn có chắc chắn muốn xóa người dùng <strong class="text-white">@Model.Name</strong> (@Model.Email)? Hành động này không thể hoàn tác.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <div class="confirm-actions">
+                <a asp-action="Index" class="btn-secondary">Hủy bỏ</a>
+                <button type="submit" class="btn-danger">Xác nhận xóa</button>
+            </div>
+        </form>
+    </div>
+</div>

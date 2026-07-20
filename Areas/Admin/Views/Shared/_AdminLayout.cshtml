@@ -1,0 +1,61 @@
+@using System.Security.Claims
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string TabClass(string name) => currentController.Equals(name, StringComparison.OrdinalIgnoreCase) ? "sidebar-tab active" : "sidebar-tab";
+    var userName = User.FindFirst(ClaimTypes.Name)?.Value ?? "Quản trị viên";
+    var initials = userName.Length > 0 ? userName.Split(' ').Last().Substring(0, 1).ToUpper() : "AD";
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Restaurantly Admin</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-head">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="sidebar-logo">Restaurantly</a>
+                <p class="sidebar-tag">Bảng Điều Khiển</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="@TabClass("Dashboard")">@Icon.LayoutDashboard()<span>Tổng quan</span></a>
+                <a asp-area="Admin" asp-controller="Revenue" asp-action="Index" class="@TabClass("Revenue")">@Icon.Calendar()<span>Doanh thu</span></a>
+                <a asp-area="Admin" asp-controller="MenuItems" asp-action="Index" class="@TabClass("MenuItems")">@Icon.Utensils()<span>Quản lý thực đơn</span></a>
+                <a asp-area="Admin" asp-controller="Reservations" asp-action="Index" class="@TabClass("Reservations")">@Icon.Calendar()<span>Đặt bàn</span></a>
+                <a asp-area="Admin" asp-controller="Staff" asp-action="Index" class="@TabClass("Staff")">@Icon.Users()<span>Nhân viên</span></a>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="@TabClass("Users")">@Icon.User()<span>Người dùng</span></a>
+                <a asp-area="Admin" asp-controller="ContactMessages" asp-action="Index" class="@TabClass("ContactMessages")">@Icon.Mail()<span>Liên hệ</span></a>
+                <a asp-area="Admin" asp-controller="Settings" asp-action="Index" class="@TabClass("Settings")">@Icon.Settings()<span>Hệ thống</span></a>
+            </nav>
+            <div class="sidebar-foot">
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-logout">@Icon.LogOut()<span>Đăng xuất</span></button>
+                </form>
+            </div>
+        </aside>
+        <main class="dash-main">
+            <header class="dash-header">
+                <h1>@ViewData["Title"]</h1>
+                <div class="dash-header-right">
+                    <span>Xin chào, @userName</span>
+                    <div class="avatar-circle">@initials</div>
+                </div>
+            </header>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert-box success">@TempData["Success"]</div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

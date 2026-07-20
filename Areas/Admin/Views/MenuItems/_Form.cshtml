@@ -1,0 +1,67 @@
+@model MenuItem
+@{
+    var isEdit = Model.Id != 0;
+}
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" enctype="multipart/form-data" class="modal-form" style="max-width:56rem;">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+    <div class="modal-form-grid">
+        <div class="field">
+            <label>Tên món</label>
+            <input asp-for="Name" class="form-input-dark" placeholder="VD: Súp tôm hùm" />
+            <span asp-validation-for="Name" class="field-validation-error"></span>
+        </div>
+        <div class="field">
+            <label>Giá</label>
+            <input asp-for="Price" class="form-input-dark" placeholder="VD: 120.000đ" />
+            <span asp-validation-for="Price" class="field-validation-error"></span>
+        </div>
+        <div class="field">
+            <label>Danh mục</label>
+            <select asp-for="Category" class="form-input-dark" style="cursor:pointer;">
+                <option value="starters">Khai vị</option>
+                <option value="salads">Salad</option>
+                <option value="specialty">Đặc sản</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Hình ảnh</label>
+            <div class="field-row">
+                <input asp-for="ImageUrl" type="url" class="form-input-dark" style="flex:1;min-width:0;" placeholder="URL ảnh" id="mm-f-img" />
+                <label class="upload-btn">@Icon.Upload()<input type="file" name="uploadFile" accept="image/*" id="mm-f-upload" /></label>
+            </div>
+            <span asp-validation-for="ImageUrl" class="field-validation-error"></span>
+            <img src="@Model.ImageUrl" class="img-preview @(string.IsNullOrEmpty(Model.ImageUrl) ? "hidden" : "")" id="mm-preview" />
+        </div>
+    </div>
+    <div class="field">
+        <label>Mô tả</label>
+        <textarea asp-for="Description" rows="3" class="form-input-dark form-textarea" placeholder="Mô tả ngắn gọn..."></textarea>
+        <span asp-validation-for="Description" class="field-validation-error"></span>
+    </div>
+    <div class="field" style="flex-direction:row;align-items:center;gap:.5rem;">
+        <input asp-for="IsFeatured" type="checkbox" style="width:auto;" />
+        <label style="margin:0;">Món nổi bật (hiển thị ưu tiên trên trang chủ)</label>
+    </div>
+
+    <div class="modal-actions">
+        <a asp-action="Index" class="btn-cancel">Hủy</a>
+        <button type="submit" class="btn-confirm">@(isEdit ? "Cập nhật" : "Thêm món")</button>
+    </div>
+</form>
+
+<script>
+    document.getElementById('mm-f-img').addEventListener('input', function (e) { updatePreview(e.target.value); });
+    document.getElementById('mm-f-upload').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onloadend = function () { updatePreview(reader.result); };
+        reader.readAsDataURL(file);
+    });
+    function updatePreview(src) {
+        var img = document.getElementById('mm-preview');
+        if (src) { img.src = src; img.classList.remove('hidden'); } else { img.classList.add('hidden'); }
+    }
+</script>

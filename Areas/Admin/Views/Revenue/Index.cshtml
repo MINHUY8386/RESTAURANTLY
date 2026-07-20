@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Doanh thu";
+    var years = ViewBag.Years as List<int> ?? new List<int> { DateTime.Now.Year };
+    var currentYear = DateTime.Now.Year;
+    var currentMonth = DateTime.Now.Month;
+}
+
+<div class="contacts-stat-grid" style="margin-bottom:1.5rem;">
+    <div class="contact-stat-card"><div class="contact-stat-icon icon-yellow">@Icon.Calendar()</div><div><div class="contact-stat-label">Tổng doanh thu</div><div class="contact-stat-value" id="rv-total">0 VND</div></div></div>
+    <div class="contact-stat-card"><div class="contact-stat-icon icon-blue">@Icon.Utensils()</div><div><div class="contact-stat-label">Số đơn đã xác nhận</div><div class="contact-stat-value" id="rv-orders">0</div></div></div>
+</div>
+
+<div class="card-panel">
+    <div class="card-panel-head" style="flex-wrap:wrap;gap:1rem;">
+        <h2>Biểu đồ doanh thu</h2>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
+            <div class="filter-tabs" id="rv-period-tabs">
+                <button type="button" class="filter-tab active" data-period="day">Ngày</button>
+                <button type="button" class="filter-tab" data-period="month">Tháng</button>
+                <button type="button" class="filter-tab" data-period="quarter">Quý</button>
+                <button type="button" class="filter-tab" data-period="year">Năm</button>
+            </div>
+            <select id="rv-month" class="toolbar-select" style="width:auto;">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == currentMonth)">Tháng @m</option>
+                }
+            </select>
+            <select id="rv-year" class="toolbar-select" style="width:auto;">
+                @foreach (var y in years)
+                {
+                    <option value="@y" selected="@(y == currentYear)">Năm @y</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div style="padding:1.5rem;">
+        <div id="rv-chart" class="revenue-chart"></div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Thời gian</th><th class="text-right">Số đơn</th><th class="text-right">Doanh thu (VND)</th></tr></thead>
+            <tbody id="rv-table-body">
+                <tr class="empty-row"><td colspan="3">Đang tải dữ liệu...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const dataUrl = '@Url.Action("Data")';
+            const tabs = document.querySelectorAll('#rv-period-tabs .filter-tab');
+            const monthSelect = document.getElementById('rv-month');
+            const yearSelect = document.getElementById('rv-year');
+            let period = 'day';
+
+            function toggleMonthVisibility() {
+                monthSelect.style.display = period === 'day' ? '' : 'none';
+            }
+
+            function fmtVND(n) {
+                return Math.round(n).toLocaleString('vi-VN') + ' VND';
+            }
+
+            function render(data) {
+                document.getElementById('rv-total').textContent = fmtVND(data.total);
+                document.getElementById('rv-orders').textContent = data.totalOrders;
+
+                const max = Math.max(1, ...data.points.map(p => p.amount));
+                const chart = document.getElementById('rv-chart');
+                chart.innerHTML = data.points.map(p => {
+                    const h = Math.round((p.amount / max) * 100);
+                    return `<div class="revenue-bar-col">
+                                <div class="revenue-bar-value">${p.amount > 0 ? (p.amount / 1000).toLocaleString('vi-VN') + 'k' : ''}</div>
+                                <div class="revenue-bar" style="height:${Math.max(h, p.amount > 0 ? 3 : 0)}%"></div>
+                                <div class="revenue-bar-label">${p.label}</div>
+                            </div>`;
+                }).join('');
+
+                const tbody = document.getElementById('rv-table-body');
+                const rows = data.points.filter(p => p.orderCount > 0);
+                tbody.innerHTML = rows.length === 0
+                    ? '<tr class="empty-row"><td colspan="3">Chưa có doanh thu trong khoảng thời gian này.</td></tr>'
+                    : rows.map(p => `<tr><td class="text-white">${p.label}</td><td class="text-right">${p.orderCount}</td><td class="text-right text-gold" style="font-weight:600;">${Math.round(p.amount).toLocaleString('vi-VN')}</td></tr>`).join('');
+            }
+
+            function load() {
+                const params = new URLSearchParams({ period, year: yearSelect.value });
+                if (period === 'day') params.set('month', monthSelect.value);
+                fetch(dataUrl + '?' + params.toString())
+                    .then(r => r.json())
+                    .then(render);
+            }
+
+            tabs.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tabs.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    period = btn.getAttribute('data-period');
+                    toggleMonthVisibility();
+                    load();
+                });
+            });
+            monthSelect.addEventListener('change', load);
+            yearSelect.addEventListener('change', load);
+
+            toggleMonthVisibility();
+            load();
+        })();
+    </script>
+}

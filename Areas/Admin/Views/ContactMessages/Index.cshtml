@@ -1,0 +1,88 @@
+@model List<ContactMessage>
+@{
+    ViewData["Title"] = "Quản lý Liên hệ";
+    var filter = ViewBag.Filter as string ?? "all";
+    string BadgeStyle(ContactMessageStatus s) => s switch
+    {
+        ContactMessageStatus.Read => "color:var(--blue-400);background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.2);",
+        ContactMessageStatus.Replied => "color:var(--green-400);background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.2);",
+        _ => "color:var(--yellow-400);background:rgba(250,204,21,.1);border-color:rgba(250,204,21,.2);"
+    };
+    string StatusText(ContactMessageStatus s) => s switch
+    {
+        ContactMessageStatus.Read => "Đã đọc",
+        ContactMessageStatus.Replied => "Đã phản hồi",
+        _ => "Chưa đọc"
+    };
+}
+
+<div class="contacts-layout">
+    <div class="contacts-stat-grid">
+        <div class="contact-stat-card"><div class="contact-stat-icon icon-gray">@Icon.Mail()</div><div><div class="contact-stat-label">Tổng tin nhắn</div><div class="contact-stat-value">@ViewBag.TotalAll</div></div></div>
+        <div class="contact-stat-card"><div class="contact-stat-icon icon-yellow">@Icon.Mail()</div><div><div class="contact-stat-label" style="font-weight:600;">Chưa đọc</div><div class="contact-stat-value">@ViewBag.TotalUnread</div></div></div>
+        <div class="contact-stat-card"><div class="contact-stat-icon icon-blue">@Icon.Mail()</div><div><div class="contact-stat-label">Đã đọc</div><div class="contact-stat-value">@ViewBag.TotalRead</div></div></div>
+        <div class="contact-stat-card"><div class="contact-stat-icon icon-green">@Icon.Mail()</div><div><div class="contact-stat-label">Đã trả lời</div><div class="contact-stat-value">@ViewBag.TotalReplied</div></div></div>
+    </div>
+
+    <div class="contacts-main">
+        <div class="card-panel">
+            <div class="card-panel-head">
+                <h2>Tin nhắn liên hệ</h2>
+                <div class="filter-tabs">
+                    <a asp-action="Index" asp-route-filter="all" class="filter-tab @(filter == "all" ? "active" : "")">Tất cả</a>
+                    <a asp-action="Index" asp-route-filter="Unread" class="filter-tab @(filter == "Unread" ? "active" : "")">Chưa đọc</a>
+                    <a asp-action="Index" asp-route-filter="Read" class="filter-tab @(filter == "Read" ? "active" : "")">Đã đọc</a>
+                    <a asp-action="Index" asp-route-filter="Replied" class="filter-tab @(filter == "Replied" ? "active" : "")">Đã trả lời</a>
+                </div>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="msg-empty">@Icon.Mail("icon-2xl")<p>Không tìm thấy tin nhắn liên hệ nào.</p></div>
+            }
+            else
+            {
+                <div class="msg-list">
+                    @foreach (var msg in Model)
+                    {
+                        <div class="msg-row" data-msg-id="@msg.Id">
+                            <div class="msg-row-main" style="cursor:pointer;" onclick="loadMessageDetails(@msg.Id)">
+                                <div class="msg-row-top"><span class="name">@msg.Name</span><span class="date">@msg.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span></div>
+                                <div class="subject">@msg.Subject</div>
+                                <p class="snippet">@msg.Message</p>
+                            </div>
+                            <div class="msg-row-actions">
+                                <span class="status-badge" style="@BadgeStyle(msg.Status)">@StatusText(msg.Status)</span>
+                                <form asp-action="Delete" asp-route-id="@msg.Id" method="post" onsubmit="return confirm('Xóa tin nhắn này?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="action-delete" title="Xóa tin nhắn">@Icon.Trash("icon-sm")</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="card-panel" style="padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;" id="msg-detail-panel">
+            <div class="msg-detail-placeholder">
+                @Icon.Eye("icon-xl")
+                <p>Chọn một tin nhắn ở danh sách để xem chi tiết và phản hồi khách hàng.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var detailsBaseUrl = '@Url.Action("Details")';
+        function loadMessageDetails(id) {
+            fetch(detailsBaseUrl + '?id=' + id)
+                .then(r => r.text())
+                .then(html => {
+                    document.getElementById('msg-detail-panel').innerHTML = html;
+                    document.querySelectorAll('.msg-row').forEach(r => r.classList.toggle('selected', r.getAttribute('data-msg-id') == id));
+                });
+        }
+    </script>
+}
